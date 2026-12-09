@@ -8,7 +8,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.database import Base
-from app.models import Matkul  # noqa: F401
+from app.models import Item, Kategori, Matkul  # noqa: F401
 
 load_dotenv()
 
