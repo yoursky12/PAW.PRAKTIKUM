@@ -70,6 +70,17 @@
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
+    .field input.input-error {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .field-error {
+      display: block;
+      margin-top: 0.3rem;
+      min-height: 1.1rem;
+      font-size: 0.8rem;
+      color: #dc2626;
+    }
     .actions {
       margin-top: 1rem;
       display: flex;
@@ -164,14 +175,17 @@
           <div class="field">
             <label for="kode">Kode Mata Kuliah</label>
             <input id="kode" name="kode" type="text" placeholder="IF25-30001" />
+            <small id="err-kode" class="field-error"></small>
           </div>
           <div class="field">
             <label for="nama">Nama Mata Kuliah</label>
             <input id="nama" name="nama" type="text" placeholder="Jaringan Komputer" />
+            <small id="err-nama" class="field-error"></small>
           </div>
           <div class="field">
             <label for="sks">SKS</label>
             <input id="sks" name="sks" type="number" placeholder="3" />
+            <small id="err-sks" class="field-error"></small>
           </div>
         </div>
         <div class="actions">
@@ -214,6 +228,25 @@
     function tampilkanAlert(jenis, pesan) {
       formAlertEl.className = `alert ${jenis}`;
       formAlertEl.textContent = pesan;
+    }
+
+    function bersihkanErrorKolom() {
+      ["kode", "nama", "sks"].forEach((field) => {
+        const inputEl = document.getElementById(field);
+        const errEl = document.getElementById(`err-${field}`);
+        if (inputEl) inputEl.classList.remove("input-error");
+        if (errEl) errEl.textContent = "";
+      });
+    }
+
+    function tampilkanError422(detailList) {
+      detailList.forEach((err) => {
+        const field = Array.isArray(err.loc) ? err.loc[err.loc.length - 1] : null;
+        const inputEl = field ? document.getElementById(field) : null;
+        const errEl = field ? document.getElementById(`err-${field}`) : null;
+        if (inputEl) inputEl.classList.add("input-error");
+        if (errEl) errEl.textContent = err.msg;
+      });
     }
 
     async function muatMatkul() {
@@ -273,11 +306,13 @@
       e.preventDefault();
       formAlertEl.className = "alert";
       formAlertEl.textContent = "";
+      bersihkanErrorKolom();
 
+      const sksRaw = document.getElementById("sks").value.trim();
       const payload = {
         kode: document.getElementById("kode").value.trim(),
         nama: document.getElementById("nama").value.trim(),
-        sks: Number(document.getElementById("sks").value),
+        sks: sksRaw === "" ? null : Number(sksRaw),
       };
 
       try {
@@ -292,10 +327,13 @@
           tampilkanAlert("ok", `Berhasil menambah ${data.kode} - ${data.nama} (201 Created).`);
           formEl.reset();
           await muatMatkul();
+        } else if (res.status === 422 && Array.isArray(data.detail)) {
+          tampilkanError422(data.detail);
+          tampilkanAlert("err", `Validasi gagal (422): ${data.detail[0]?.msg || "Periksa kembali input."}`);
         } else {
           const pesan = typeof data.detail === "string"
             ? data.detail
-            : `Validasi gagal (${res.status}).`;
+            : `Permintaan gagal (${res.status}).`;
           tampilkanAlert("err", pesan);
         }
       } catch (err) {
