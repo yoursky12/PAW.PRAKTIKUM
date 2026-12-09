@@ -41,5 +41,16 @@ def detail_matkul(kode: str):
         detail=f"Mata kuliah dengan kode '{kode}' tidak ditemukan",
     )
 
-# TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(BaseModel):
+    kode: str
+    nama: str
+    sks: int
+
+# TODO 3b: POST /matkul (201, 409 bila kode sudah ada)
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
