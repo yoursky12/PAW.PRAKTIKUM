@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Halaman KRS - Uji CORS (M11)</title>
+  <title>KRS P7 - Terhubung ke FastAPI (M11)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,111 +11,299 @@
     }
     body {
       margin: 0;
-      padding: 2rem;
-      background: #f5f7fb;
-      color: #1e293b;
+      padding: 2rem 1rem;
+      background: #f1f5f9;
+      color: #0f172a;
     }
     .container {
-      max-width: 720px;
+      max-width: 820px;
       margin: 0 auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+    .card {
       background: #ffffff;
       border-radius: 12px;
-      padding: 1.75rem;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     h1 {
-      margin-top: 0;
+      margin: 0 0 0.25rem;
       font-size: 1.5rem;
     }
-    .meta {
-      font-size: 0.9rem;
-      color: #475569;
-      margin-bottom: 1.25rem;
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.15rem;
     }
-    .badge {
-      display: inline-block;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
+    .subtitle {
+      margin: 0;
+      color: #475569;
+      font-size: 0.9rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr 100px;
+      gap: 0.85rem;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .field label {
+      display: block;
+      font-size: 0.85rem;
       font-weight: 600;
-      background: #e2e8f0;
+      margin-bottom: 0.35rem;
       color: #334155;
     }
-    .badge.ok {
-      background: #dcfce7;
-      color: #166534;
+    .field input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
     }
-    .badge.err {
-      background: #fee2e2;
-      color: #991b1b;
+    .field input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .actions {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
     button {
       background: #2563eb;
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 0.65rem 1.1rem;
-      font-size: 0.95rem;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
     }
     button:hover {
       background: #1d4ed8;
     }
-    pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 1rem;
+    button.btn-danger {
+      background: #ef4444;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    button.btn-danger:hover {
+      background: #dc2626;
+    }
+    .alert {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.9rem;
       border-radius: 8px;
-      overflow-x: auto;
       font-size: 0.9rem;
-      margin-top: 1rem;
+      display: none;
+    }
+    .alert.ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .alert.err {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.94rem;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+    }
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pill {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <h1>Halaman KRS (Frontend Origin: http://localhost:3000)</h1>
-    <p class="meta">
-      Target Backend FastAPI: <code>http://localhost:8000/</code> &nbsp;|&nbsp;
-      Status: <span id="status" class="badge">Memuat...</span>
-    </p>
+    <header class="card">
+      <h1>Kartu Rencana Studi (KRS — P7)</h1>
+      <p class="subtitle">
+        Terhubung ke backend FastAPI: <code>http://localhost:8000/matkul</code> (Origin: <code>http://localhost:3000</code>)
+      </p>
+    </header>
 
-    <button id="btnFetch" type="button">Uji Fetch ke API KRS</button>
+    <section class="card">
+      <h2>Tambah Mata Kuliah</h2>
+      <form id="formMatkul" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="kode">Kode Mata Kuliah</label>
+            <input id="kode" name="kode" type="text" placeholder="IF25-30001" />
+          </div>
+          <div class="field">
+            <label for="nama">Nama Mata Kuliah</label>
+            <input id="nama" name="nama" type="text" placeholder="Jaringan Komputer" />
+          </div>
+          <div class="field">
+            <label for="sks">SKS</label>
+            <input id="sks" name="sks" type="number" placeholder="3" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit">Tambah Mata Kuliah</button>
+        </div>
+        <div id="formAlert" class="alert"></div>
+      </form>
+    </section>
 
-    <pre id="output">Menunggu respons dari http://localhost:8000/ ...</pre>
+    <section class="card">
+      <div class="summary">
+        <h2 style="margin: 0;">Daftar Mata Kuliah</h2>
+        <span id="totalSks" class="pill">Total: 0 SKS</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Mata Kuliah</th>
+            <th>SKS</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelMatkul">
+          <tr>
+            <td colspan="4">Memuat data dari http://localhost:8000/matkul ...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </main>
 
   <script>
-    const API_URL = "http://localhost:8000/";
-    const statusEl = document.getElementById("status");
-    const outputEl = document.getElementById("output");
-    const btnFetch = document.getElementById("btnFetch");
+    const API_BASE = "http://localhost:8000/matkul";
+    const tabelEl = document.getElementById("tabelMatkul");
+    const totalSksEl = document.getElementById("totalSks");
+    const formEl = document.getElementById("formMatkul");
+    const formAlertEl = document.getElementById("formAlert");
 
-    async function ujiKoneksiAPI() {
-      statusEl.className = "badge";
-      statusEl.textContent = "Mengirim request...";
-      outputEl.textContent = `Mengirim GET ${API_URL} ...`;
+    function tampilkanAlert(jenis, pesan) {
+      formAlertEl.className = `alert ${jenis}`;
+      formAlertEl.textContent = pesan;
+    }
 
+    async function muatMatkul() {
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_BASE);
         const data = await res.json();
-        console.log("Berhasil terhubung ke API KRS:", data);
+        console.log("GET /matkul berhasil:", data);
 
-        statusEl.className = "badge ok";
-        statusEl.textContent = `Berhasil (${res.status})`;
-        outputEl.textContent = JSON.stringify(data, null, 2);
+        if (!data.length) {
+          tabelEl.innerHTML = '<tr><td colspan="4">Belum ada data mata kuliah.</td></tr>';
+          totalSksEl.textContent = "Total: 0 SKS";
+          return;
+        }
+
+        const total = data.reduce((sum, m) => sum + Number(m.sks || 0), 0);
+        totalSksEl.textContent = `Total: ${total} SKS (${data.length} MK)`;
+
+        tabelEl.innerHTML = data
+          .map(
+            (m) => `
+            <tr>
+              <td><code>${m.kode}</code></td>
+              <td>${m.nama}</td>
+              <td>${m.sks}</td>
+              <td>
+                <button class="btn-danger" type="button" onclick="hapusMatkul('${m.kode}')">Hapus</button>
+              </td>
+            </tr>
+          `
+          )
+          .join("");
       } catch (err) {
-        console.error("Gagal mengakses API KRS (CORS / Network):", err);
-
-        statusEl.className = "badge err";
-        statusEl.textContent = "Diblokir / Gagal";
-        outputEl.textContent = `Error: ${err.message}\n\nBuka DevTools (F12) -> tab Console untuk melihat detail pesan CORS.`;
+        console.error("Gagal memuat /matkul:", err);
+        tabelEl.innerHTML =
+          '<tr><td colspan="4">Gagal terhubung ke http://localhost:8000/matkul. Pastikan server FastAPI dan CORS aktif.</td></tr>';
       }
     }
 
-    btnFetch.addEventListener("click", ujiKoneksiAPI);
-    ujiKoneksiAPI();
+    async function hapusMatkul(kode) {
+      try {
+        const res = await fetch(`${API_BASE}/${encodeURIComponent(kode)}`, {
+          method: "DELETE",
+        });
+        if (res.status === 204) {
+          tampilkanAlert("ok", `Mata kuliah ${kode} berhasil dihapus (204).`);
+          await muatMatkul();
+        } else {
+          const data = await res.json();
+          tampilkanAlert("err", data.detail || `Gagal menghapus (${res.status}).`);
+        }
+      } catch (err) {
+        tampilkanAlert("err", `Error jaringan: ${err.message}`);
+      }
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formAlertEl.className = "alert";
+      formAlertEl.textContent = "";
+
+      const payload = {
+        kode: document.getElementById("kode").value.trim(),
+        nama: document.getElementById("nama").value.trim(),
+        sks: Number(document.getElementById("sks").value),
+      };
+
+      try {
+        const res = await fetch(API_BASE, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (res.status === 201) {
+          tampilkanAlert("ok", `Berhasil menambah ${data.kode} - ${data.nama} (201 Created).`);
+          formEl.reset();
+          await muatMatkul();
+        } else {
+          const pesan = typeof data.detail === "string"
+            ? data.detail
+            : `Validasi gagal (${res.status}).`;
+          tampilkanAlert("err", pesan);
+        }
+      } catch (err) {
+        tampilkanAlert("err", `Gagal mengirim request: ${err.message}`);
+      }
+    });
+
+    muatMatkul();
   </script>
 </body>
 </html>
