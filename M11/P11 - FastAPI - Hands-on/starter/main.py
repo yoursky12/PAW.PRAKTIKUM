@@ -52,5 +52,15 @@ class MatkulOut(BaseModel):
     nama: str
     sks: int
 
-# TODO 3b: POST /matkul (201, 409 bila kode sudah ada)
+@app.post("/matkul", status_code=201, response_model=MatkulOut)
+def tambah_matkul(item: MatkulIn):
+    if any(m["kode"] == item.kode for m in DATA):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Mata kuliah dengan kode '{item.kode}' sudah ada",
+        )
+    baru = item.model_dump()
+    DATA.append(baru)
+    return baru
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
