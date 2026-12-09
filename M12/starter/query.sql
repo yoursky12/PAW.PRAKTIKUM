@@ -28,3 +28,14 @@ ON CONFLICT (mahasiswa_id, matkul_id, semester) DO NOTHING;
 
 SELECT * FROM mahasiswa WHERE nim = '124140106';
 SELECT * FROM krs WHERE mahasiswa_id = (SELECT id FROM mahasiswa WHERE nim = '124140106');
+
+-- ============================================================
+-- Nomor 3: Query KRS lengkap semester 3 dengan JOIN tiga tabel
+-- ============================================================
+
+SELECT m.nim, m.nama AS mahasiswa, k.kode, k.nama AS matkul, k.sks, krs.semester
+FROM krs
+JOIN mahasiswa m ON m.id = krs.mahasiswa_id
+JOIN matkul k ON k.id = krs.matkul_id
+WHERE krs.semester = 3
+ORDER BY m.nama, k.kode;
