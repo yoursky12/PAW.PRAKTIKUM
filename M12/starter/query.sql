@@ -10,3 +10,21 @@
 SELECT * FROM mahasiswa;
 SELECT * FROM matkul;
 SELECT * FROM krs;
+
+-- ============================================================
+-- Nomor 2: Tambahkan data diri ke mahasiswa dan 3 mata kuliah ke krs
+-- ============================================================
+
+INSERT INTO mahasiswa (nim, nama)
+VALUES ('124140106', 'Frichintia Niken Gita Natasyah')
+ON CONFLICT (nim) DO NOTHING;
+
+INSERT INTO krs (mahasiswa_id, matkul_id, semester)
+VALUES
+  ((SELECT id FROM mahasiswa WHERE nim = '124140106'), 1, 3),
+  ((SELECT id FROM mahasiswa WHERE nim = '124140106'), 2, 3),
+  ((SELECT id FROM mahasiswa WHERE nim = '124140106'), 4, 3)
+ON CONFLICT (mahasiswa_id, matkul_id, semester) DO NOTHING;
+
+SELECT * FROM mahasiswa WHERE nim = '124140106';
+SELECT * FROM krs WHERE mahasiswa_id = (SELECT id FROM mahasiswa WHERE nim = '124140106');
